@@ -1,0 +1,79 @@
+import React, { useReducer, useState } from 'react'
+import './Todolist.css'
+
+const reducer = (state, action) => {
+    switch(action.type){
+        case "add":
+            return [
+                ...state, {
+                    id: action.id,
+                    text: action.text,
+                    completed: false
+                }
+            ]
+
+        case "toggle":
+            return state.map((todo) =>
+                todo.id === action.id ? {
+                    ...todo,
+                    completed: !todo.completed
+                } : todo
+            )
+
+        case "delete":
+            return state.filter((todo) => todo.id !== action.id)
+
+        default:
+            return state
+    }
+}
+
+const Todolist = () => {
+    const [text, setText] = useState('')
+    const [todos, dispatch] = useReducer(reducer, [])
+
+    const handleAdd = () => {
+        if(!text.trim()) return
+        dispatch({type: 'add', id: Date.now(), text})
+        setText('')
+    }
+
+    return (
+        <div>
+            <h2>Todolist</h2>
+
+            <input 
+                type="text"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyUp={(e)=>{
+                    if(e.key === 'Enter') handleAdd()
+                }}
+                placeholder='할일을 입력하세요'
+            />
+
+            <button onClick={handleAdd}>추가</button>
+
+            <ul className='list'>
+                {todos.map((todo) => (
+                <li key={todo.id}>
+                    <span
+                    onClick={() => dispatch({
+                        type: "toggle",
+                        id: todo.id
+                    })}
+                    className={todo.completed ? 'completed' : ''}
+                    >
+                    {todo.text}
+                    </span>
+                    <button
+                    onClick={() => dispatch({ type: 'delete', id: todo.id })}
+                    >삭제</button>
+                </li>
+                ))}
+            </ul>
+        </div>
+    )
+}
+
+export default Todolist
